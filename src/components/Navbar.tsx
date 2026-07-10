@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import { Menu, X, Scissors } from "lucide-react";
 
 export default function Navbar() {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+    const [logoError, setLogoError] = useState(false);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -23,7 +26,22 @@ export default function Navbar() {
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center">
-                    <Link href="/" className="flex items-center space-x-2 group">
+                    <Link href="/" className="flex items-center space-x-3 group">
+                        <div className="relative w-12 h-12 overflow-hidden rounded-full border border-accent/20 bg-accent/5 shadow-inner">
+                            {!logoError ? (
+                                <Image
+                                    src="/logo.png"
+                                    alt="Lashes by Ween"
+                                    fill
+                                    className="object-cover"
+                                    onError={() => setLogoError(true)}
+                                />
+                            ) : (
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <Scissors className="text-accent" size={24} />
+                                </div>
+                            )}
+                        </div>
                         <span className="text-2xl font-serif font-bold text-accent tracking-tighter">
                             Lashes by Ween
                         </span>
@@ -42,7 +60,7 @@ export default function Navbar() {
                         </Link>
                         <Link
                             href="/book"
-                            className="bg-accent text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-opacity-90 transition-all shadow-md hover:shadow-lg"
+                            className="bg-accent text-background px-6 py-2.5 rounded-full text-sm font-bold hover:bg-white transition-all shadow-lg hover:shadow-accent/20"
                         >
                             Book Now
                         </Link>
@@ -88,7 +106,7 @@ export default function Navbar() {
                         <Link
                             href="/book"
                             onClick={() => setIsMobileMenuOpen(false)}
-                            className="bg-accent text-white px-6 py-3 rounded-full text-lg font-semibold"
+                            className="bg-accent text-background px-6 py-3 rounded-full text-lg font-bold"
                         >
                             Book Now
                         </Link>

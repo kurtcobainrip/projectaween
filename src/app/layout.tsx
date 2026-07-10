@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   title: "Lashes by Ween | Premium Eyelash Salon Malaysia",
   description: "Luxury eyelash services in Malaysia. Book your Classic, Volume, or Hybrid lash extensions online with real-time availability.",
   keywords: ["eyelash extensions malaysia", "lashes by ween", "eyelash booking kl", "beauty salon malaysia"],
+  icons: {
+    icon: "/logo.png",
+  },
 };
 
 import { AuthProvider } from "@/components/AuthProvider";

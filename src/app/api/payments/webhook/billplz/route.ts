@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyXSignature } from "@/lib/billplz";
+import { NotificationService } from "@/lib/notifications";
 
 export async function POST(req: NextRequest) {
     try {
@@ -46,6 +47,13 @@ export async function POST(req: NextRequest) {
                     data: { status: "PAID" }
                 })
             ]);
+            const updatedBooking = await prisma.booking.findUnique({
+                where: { id: payment.bookingId },
+                include: { service: true }
+            });
+            if (updatedBooking) {
+                await NotificationService.sendAdminWhatsApp(updatedBooking);
+            }
             console.log(`Booking ${payment.bookingId} marked as PAID via webhook`);
         } else {
             await prisma.payment.update({

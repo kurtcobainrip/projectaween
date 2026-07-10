@@ -82,6 +82,8 @@ model Booking {
   depositPaid   Float     @default(0)
   paymentId     String?
   notes         String?
+  policyAccepted Boolean  @default(false)
+  reminderSent  Boolean  @default(false)
   payments      Payment[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -125,4 +127,22 @@ model PromoCode {
   maxDiscount    Float?
   expirationDate DateTime?
   isActive       Boolean   @default(true)
+}
+
+model GalleryImage {
+  id          String   @id @default(cuid())
+  url         String
+  caption     String?
+  category    String?  @default("General")
+  order       Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BusinessSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String   // Store as JSON string or plain string
+  updatedAt   DateTime @updatedAt
 }

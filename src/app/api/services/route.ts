@@ -1,27 +1,86 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+    const { searchParams } = new URL(req.url);
+    const showAll = searchParams.get("all") === "true";
+
     try {
         const services = await prisma.service.findMany({
-            where: { isActive: true },
+            where: showAll ? {} : { isActive: true },
             orderBy: { price: "asc" },
         });
-
-        // Fallback mock data if DB is empty for demo/dev
-        if (services.length === 0) {
-            return NextResponse.json([
-                { id: "1", name: "Classic Set", description: "Natural 1:1 lash extensions", price: 120, duration: 90 },
-                { id: "2", name: "Hybrid Set", description: "Textured mix of classic and volume", price: 160, duration: 120 },
-                { id: "3", name: "Volume Set", description: "Dramatic and full hand-made fans", price: 200, duration: 150 },
-                { id: "4", name: "Wispy Style", description: "Trendy staggered lash heights", price: 180, duration: 120 },
-                { id: "5", name: "Refill (3 weeks)", description: "Maintain your look with a touch up", price: 80, duration: 60 },
-                { id: "6", name: "Removal", description: "Safe professional removal", price: 30, duration: 30 },
-            ]);
-        }
 
         return NextResponse.json(services);
     } catch (error) {
         return NextResponse.json({ error: "Failed to fetch services" }, { status: 500 });
+    }
+}
+
+export async function POST(req: NextRequest) {
+    const session = await getServerSession(authOptions);
+    if (!session || (session.user as any).role !== "ADMIN") {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    try {
+        const body = await req.json();
+        const service = await prisma.service.create({
+            data: {
+                name: body.name,
+                description: body.description,
+                price: parseFloat(body.price),
+                duration: parseInt(body.duration),
+                category: body.category,
+                isActive: body.isActive ?? true,
+            },
+        });
+        return NextResponse.json(service);
+    } catch (error) {
+        return NextResponse.json({ error: "Failed to create service" }, { status: 500 });
+    }
+}
+
+export async function PATCH(req: NextRequest) {
+    const session = await getServerSession(authOptions);
+    if (!session || (session.user as any).role !== "ADMIN") {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    try {
+        const body = await req.json();
+        const { id, ...data } = body;
+
+        const service = await prisma.service.update({
+            where: { id },
+            data: {
+                ...data,
+                price: data.price ? parseFloat(data.price) : undefined,
+                duration: data.duration ? parseInt(data.duration) : undefined,
+            },
+        });
+        return NextResponse.json(service);
+    } catch (error) {
+        return NextResponse.json({ error: "Failed to update service" }, { status: 500 });
+    }
+}
+
+export async function DELETE(req: NextRequest) {
+    const session = await getServerSession(authOptions);
+    if (!session || (session.user as any).role !== "ADMIN") {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    try {
+        const { searchParams } = new URL(req.url);
+        const id = searchParams.get("id");
+        if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
+
+        await prisma.service.delete({ where: { id } });
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        return NextResponse.json({ error: "Failed to delete service" }, { status: 500 });
     }
 }

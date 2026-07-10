@@ -1,0 +1,18 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lashes-by-ween
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=file:./prisma/dev.db
+    volumes:
+      - ./prisma:/app/prisma
+    restart: always
+
+# Note: We mount the prisma folder so that the SQLite database (dev.db) 
+# stays persistent even if the container is deleted/recreated.
